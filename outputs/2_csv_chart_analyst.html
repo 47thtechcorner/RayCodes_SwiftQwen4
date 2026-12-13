@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV Chart Intelligence Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      display: grid;
+      grid-template-columns: 205px 1fr 320px;
+      min-height: 100vh;
+    }
+    .left-nav { background: #FFFFFF; border-right: 1px solid #E2E8F0; padding: 22px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .nav-brand { font-weight: 800; font-size: 16px; color: #0F172A; margin-bottom: 12px; padding: 0 8px; display: flex; align-items: center; gap: 8px; }
+    .brand-sq { width: 10px; height: 10px; border-radius: 3px; background: #2563EB; }
+    .nav-link { padding: 10px 12px; border-radius: 9px; color: #475569; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s ease; }
+    .nav-link:hover { background: #F8FAFC; color: #0F172A; }
+    .nav-link.active { background: #EFF6FF; color: #2563EB; }
+
+    .center { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi-card {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03); transition: transform 0.2s ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-label { font-size: 12px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #0F172A; margin-top: 4px; }
+
+    .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 22px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    h1 { font-size: 20px; font-weight: 800; }
+
+    .mode-toggle { display: inline-flex; background: #F1F5F9; padding: 4px; border-radius: 10px; border: 1px solid #E2E8F0; }
+    .mode-btn { border: none; background: transparent; padding: 6px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; color: #64748B; cursor: pointer; transition: all 0.2s ease; }
+    .mode-btn.active { background: #FFFFFF; color: #0F172A; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mini-chart { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; position: relative; }
+    .mini-chart h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #1E293B; }
+    .bar-rect { transition: opacity 0.2s ease, transform 0.2s ease; cursor: pointer; transform-origin: bottom; }
+    .bar-rect:hover { opacity: 0.8; }
+
+    .chart-img { width: 100%; border-radius: 10px; border: 1px solid #E2E8F0; display: block; }
+    .tooltip-bar {
+      margin-top: 12px; padding: 10px 14px; background: #EFF6FF; border: 1px solid #BFDBFE;
+      border-radius: 10px; font-size: 13px; font-weight: 600; color: #1E40AF;
+    }
+    .bullets { margin-top: 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; color: #334155; }
+
+    .right-log { background: #FFFFFF; border-left: 1px solid #E2E8F0; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .log-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; }
+    .log-item {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px;
+      font-size: 13px; line-height: 1.45; cursor: pointer; transition: all 0.2s ease;
+    }
+    .log-item:hover { border-color: #93C5FD; background: #EFF6FF; }
+    .log-item strong { display: block; color: #0F172A; margin-bottom: 4px; }
+    .log-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-bottom: 6px; }
+    .ok { background: #DCFCE7; color: #166534; }
+    .warn { background: #FEF3C7; color: #92400E; }
+
+    @media (max-width: 1100px) { body { grid-template-columns: 1fr; } .kpi-strip, .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <aside class="left-nav">
+    <div class="nav-brand"><span class="brand-sq"></span>CSV Analyst</div>
+    <div class="nav-link active" onclick="setMode('interactive')">Interactive Charts</div>
+    <div class="nav-link" onclick="setMode('static')">Static PNG Export</div>
+  </aside>
+
+  <main class="center">
+    <div class="kpi-strip">
+      <div class="kpi-card"><div class="kpi-label">Records Loaded</div><div class="kpi-val">500</div></div>
+      <div class="kpi-card"><div class="kpi-label">Dates Normalized</div><div class="kpi-val" style="color:#2563EB;">72</div></div>
+      <div class="kpi-card"><div class="kpi-label">Blank Cells Filled</div><div class="kpi-val" style="color:#059669;">12</div></div>
+      <div class="kpi-card"><div class="kpi-label">Outlier Spikes</div><div class="kpi-val" style="color:#DC2626;">3</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1>Visual Chart Intelligence &amp; Sales Audit</h1>
+          <p style="color:#475569; margin-top:4px;">Hover any chart bar to inspect exact counts from the 500-row cleaned sales dataset.</p>
+        </div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="btn-interactive" onclick="setMode('interactive')">Interactive</button>
+          <button class="mode-btn" id="btn-static" onclick="setMode('static')">Static PNG</button>
+        </div>
+      </div>
+
+      <div id="interactive-view">
+        <div class="charts-grid">
+          <div class="mini-chart">
+            <h3>Monthly Revenue Trend (USD)</h3>
+            <svg width="100%" height="150" viewBox="0 0 320 150">
+              <polyline fill="none" stroke="#3B82F6" stroke-width="3" points="15,120 45,108 75,112 105,94 135,88 165,92 195,72 225,58 255,64 285,35 305,28" />
+              <circle cx="105" cy="94" r="4" fill="#3B82F6" /><circle cx="195" cy="72" r="4" fill="#3B82F6" /><circle cx="285" cy="35" r="5" fill="#DC2626" />
+            </svg>
+          </div>
+          <div class="mini-chart">
+            <h3>Top Product Categories</h3>
+            <svg width="100%" height="150" viewBox="0 0 320 150" id="cat-svg"></svg>
+          </div>
+          <div class="mini-chart">
+            <h3>Orders by Hour of Day</h3>
+            <svg width="100%" height="150" viewBox="0 0 320 150" id="hr-svg"></svg>
+          </div>
+          <div class="mini-chart">
+            <h3>Orders by Region</h3>
+            <svg width="100%" height="150" viewBox="0 0 320 150" id="reg-svg"></svg>
+          </div>
+        </div>
+        <div class="tooltip-bar" id="chart-inspector">Hover over any bar in the charts above to inspect exact record counts.</div>
+      </div>
+
+      <div id="static-view" style="display:none;">
+        <img class="chart-img" src="2_csv_chart_analyst.png" alt="4-panel sales analysis" />
+      </div>
+
+      <ul class="bullets">
+        <li><strong>Top left:</strong> Monthly revenue trend showing steady upward growth and three seasonal spike months.</li>
+        <li><strong>Top right:</strong> Distribution of top product categories led by Cloud Suite and Edge SDK.</li>
+        <li><strong>Bottom left:</strong> Order volume by hour of day peaking between 15:00 and 18:00.</li>
+        <li><strong>Bottom right:</strong> Regional breakdown led by North America and Europe (note 2 literal N/A rows).</li>
+      </ul>
+    </div>
+  </main>
+
+  <aside class="right-log">
+    <div class="log-title">Execution &amp; Error Log</div>
+    <div class="log-item">
+      <span class="log-badge ok">LOADED</span>
+      <strong>Total Records: 500</strong>
+      Ingested 500 rows from sales dataset without row drops.
+    </div>
+    <div class="log-item">
+      <span class="log-badge ok">RESOLVED</span>
+      <strong>Datetime Format Glitch Fixed</strong>
+      Normalized 72 rows from MM-DD-YYYY into unified ISO timestamps.
+    </div>
+    <div class="log-item">
+      <span class="log-badge ok">IMPUTED</span>
+      <strong>12 Blank Revenue Cells</strong>
+      Filled missing revenue values using the cleaned dataset median.
+    </div>
+    <div class="log-item">
+      <span class="log-badge warn">ANOMALY</span>
+      <strong>3 Outlier Spikes (&gt; $5,000)</strong>
+      Isolated extreme 18.5x revenue spikes in cleaned CSV.
+    </div>
+    <div class="log-item">
+      <span class="log-badge warn">NOTE</span>
+      <strong>Literal "N/A" Region Strings</strong>
+      Two rows with literal N/A remained separate in the regional bar chart.
+    </div>
+  </aside>
+
+  <script>
+    function drawBars(svgId, items, color) {
+      const svg = document.getElementById(svgId);
+      const maxVal = Math.max(...items.map(i => i[1]));
+      const w = 300 / items.length;
+      svg.innerHTML = items.map(([label, val], idx) => {
+        const h = Math.round((val / maxVal) * 105);
+        const x = 10 + idx * w;
+        const y = 125 - h;
+        return `<rect class="bar-rect" x="${x}" y="${y}" width="${Math.max(w - 6, 8)}" height="${h}" rx="3" fill="${color}"
+          onmouseover="inspectBar('${label}', ${val})"></rect>`;
+      }).join('');
+    }
+
+    function inspectBar(label, val) {
+      document.getElementById('chart-inspector').textContent = `Selected Segment: ${label} — ${val} orders recorded`;
+    }
+
+    function setMode(mode) {
+      document.getElementById('interactive-view').style.display = mode === 'interactive' ? 'block' : 'none';
+      document.getElementById('static-view').style.display = mode === 'static' ? 'block' : 'none';
+      document.getElementById('btn-interactive').classList.toggle('active', mode === 'interactive');
+      document.getElementById('btn-static').classList.toggle('active', mode === 'static');
+    }
+
+    drawBars('cat-svg', [['Cloud Suite', 142], ['Edge SDK', 109], ['API Gateway', 82], ['Vector DB', 58], ['Dev CLI', 46], ['Audit Pack', 29], ['ML Ops', 19], ['Data Sync', 15]], '#059669');
+    drawBars('hr-svg', [['00h',12],['04h',6],['08h',28],['10h',42],['12h',48],['14h',44],['16h',52],['18h',49],['20h',35],['22h',18]], '#7E22CE');
+    drawBars('reg-svg', [['North America', 192], ['Europe', 121], ['Asia Pacific', 94], ['Latin America', 52], ['Middle East', 39], ['N/A', 2]], '#EF4444');
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+--- a/inputs/1_repo_doctor/storage.py
++++ b/inputs/1_repo_doctor/storage.py
+@@ -5,7 +5,10 @@ BASE_DIR = os.path.abspath("./data/reports")
+ 
+ def save_report(filename: str, data: dict) -> str:
+     os.makedirs(BASE_DIR, exist_ok=True)
+-    # Bug: path traversal vulnerability — filename is not sanitized or boundary-checked
+-    target = os.path.join(BASE_DIR, f"{filename}.json")
++    safe_name = os.path.basename(filename)
++    target = os.path.abspath(os.path.join(BASE_DIR, f"{safe_name}.json"))
++    if not target.startswith(BASE_DIR + os.sep):
++        raise ValueError("Invalid report filename")
+     with open(target, "w", encoding="utf-8") as f:
+         json.dump(data, f, indent=2)
+     return target
+--- a/inputs/1_repo_doctor/worker.py
++++ b/inputs/1_repo_doctor/worker.py
+@@ -1,6 +1,8 @@
+ def compute_margin_ratio(revenue: float, cost: float) -> float:
+-    # Bug: ZeroDivisionError when revenue == 0.0
++    if revenue <= 0.0:
++        return 0.0
+     profit = revenue - cost
+     return round((profit / revenue) * 100.0, 2)
+ 
+ def batch_average(values: list[float]) -> float:
+-    # Bug: crashes on empty list
++    if not values:
++        return 0.0
+     return sum(values) / len(values)
+--- a/inputs/1_repo_doctor/api.py
++++ b/inputs/1_repo_doctor/api.py
+@@ -4,9 +4,11 @@ from worker import compute_margin_ratio
+ 
+ def handle_request(payload: dict) -> dict:
+-    # Bug: unvalidated dict key access raises KeyError on missing fields
+-    report_name = payload["report_name"]
+-    revenue = float(payload["revenue"])
+-    cost = float(payload["cost"])
++    for key in ("report_name", "revenue", "cost"):
++        if key not in payload:
++            return {"status": "error", "message": f"Missing field: {key}"}
++    report_name = str(payload["report_name"])
++    revenue = float(payload["revenue"])
++    cost = float(payload["cost"])
+ 
+     margin = compute_margin_ratio(revenue, cost)
+     saved_path = save_report(report_name, {"margin": margin, "revenue": revenue})
+

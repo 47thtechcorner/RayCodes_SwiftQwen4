@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflow-to-Automation Pipeline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #FAF7F2;
+      color: #1F2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      padding: 34px 24px 60px;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 800; font-size: 18px; color: #EA580C; }
+    .play-btn {
+      background: #EA580C; color: #FFFFFF; border: none; border-radius: 10px;
+      padding: 9px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25); transition: all 0.2s ease;
+    }
+    .play-btn:hover { background: #C2410C; transform: translateY(-1px); }
+
+    .hero { text-align: center; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #EA580C; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { font-size: 34px; font-weight: 800; color: #111827; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .sub { color: #6B7280; font-size: 15px; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .step-card {
+      background: #FFFFFF; border: 1.5px solid #E5E7EB; border-radius: 16px;
+      padding: 24px 18px; position: relative; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+      cursor: pointer; transition: all 0.25s ease;
+    }
+    .step-card:hover { transform: translateY(-3px); border-color: #FDBA74; }
+    .step-card.active-sim { border-color: #EA580C; box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14); }
+    .step-card.final { background: #F5F3FF; border: 1.5px dashed #8B5CF6; }
+    .step-num {
+      position: absolute; top: -12px; left: 16px; width: 28px; height: 28px; border-radius: 50%;
+      background: #EA580C; color: #FFFFFF; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-card.final .step-num { background: #7C3AED; }
+    .step-title { font-size: 17px; font-weight: 800; margin: 10px 0 8px; color: #111827; }
+    .step-card.final .step-title { color: #6D28D9; }
+    .step-desc { font-size: 14px; color: #4B5563; line-height: 1.5; }
+
+    .split-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.03); }
+    .panel-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .event-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .event-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; background: #FAF7F2; border: 1px solid #E5E7EB; border-radius: 9px;
+      font-size: 13px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .event-row:hover, .event-row.active { background: #FFF7ED; border-color: #EA580C; }
+    .ev-ts { font-family: monospace; font-weight: 700; color: #EA580C; }
+
+    pre {
+      background: #111827; color: #E5E7EB; border-radius: 12px; padding: 16px;
+      font-size: 13px; overflow-x: auto; line-height: 1.55;
+    }
+    .copy-btn {
+      background: #EDE9FE; color: #6D28D9; border: 1px solid #C4B5FD;
+      border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    @media (max-width: 950px) { .steps-grid, .split-bottom { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">WorkflowForge · 12 Trace Events</div>
+      <button class="play-btn" onclick="playSimulation()">▶ Play 4-Step Simulation</button>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h1>From demonstration to automation in minutes</h1>
+      <p class="sub">Monthly Invoice Batch Export &amp; Slack Summary reconstructed from LedgerDesk Desktop v2.4.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card" id="card-1" onclick="highlightStep(1)">
+        <div class="step-num">1</div>
+        <div class="step-title">Record</div>
+        <div class="step-desc">Filter unpaid invoices from the last 30 days and select all 18 matching rows.</div>
+      </div>
+      <div class="step-card" id="card-2" onclick="highlightStep(2)">
+        <div class="step-num">2</div>
+        <div class="step-title">Extract</div>
+        <div class="step-desc">Export unpaid_invoices_dec.csv and capture the $14,820.50 terminal summary.</div>
+      </div>
+      <div class="step-card" id="card-3" onclick="highlightStep(3)">
+        <div class="step-num">3</div>
+        <div class="step-title">Review &amp; Edit</div>
+        <div class="step-desc">Verify coordinates, CSV export wait polling, and exception-handling blocks.</div>
+      </div>
+      <div class="step-card final" id="card-4" onclick="highlightStep(4)">
+        <div class="step-num">4</div>
+        <div class="step-title">Feed to Your Agent</div>
+        <div class="step-desc">Export runnable Python automation and post the summary to #finance.</div>
+      </div>
+    </div>
+
+    <div class="split-bottom">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Recorded UI Action Timeline</span>
+          <span id="state-readout" style="font-size:12px; color:#EA580C;">Click any event</span>
+        </div>
+        <div class="event-list" id="event-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Generated Automation Script</span>
+          <button class="copy-btn" onclick="copyCode()">Copy Python</button>
+        </div>
+        <pre id="code-block">import subprocess, time, pyautogui
+
+try:
+    pyautogui.click(110, 240)   # Invoices sidebar
+    pyautogui.click(420, 145)   # Status: Unpaid
+    pyautogui.click(610, 145)   # Last 30 Days
+    pyautogui.click(260, 205)   # Select All (18 rows)
+    pyautogui.click(1680, 145)  # Export CSV
+    pyautogui.write("unpaid_invoices_dec.csv", interval=0.03)
+    pyautogui.click(1040, 620)  # Confirm Export
+    time.sleep(1.5)
+    subprocess.run(["python", "summarize.py", "unpaid_invoices_dec.csv"], check=True)
+    pyautogui.click(95, 410)    # Team Chat #finance
+    pyautogui.hotkey("ctrl", "v")
+    pyautogui.press("enter")
+except Exception as exc:
+    print(f"Workflow recovery triggered: {exc}")</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EVENTS = [
+      ["00:01.2", "Click Sidebar → Invoices", "Invoices list loaded (148 rows)", 1],
+      ["00:03.8", "Click Filter → Unpaid", "Filtered to 24 unpaid invoices", 1],
+      ["00:06.1", "Click Date → Last 30 Days", "Filtered to 18 recent rows", 1],
+      ["00:08.5", "Click Select All", "18 rows selected", 1],
+      ["00:11.0", "Click Export CSV", "Export modal opened", 2],
+      ["00:13.4", "Type unpaid_invoices_dec.csv", "Filename entered", 2],
+      ["00:15.9", "Click Confirm Export", "CSV written to Downloads", 2],
+      ["00:19.2", "Hotkey Alt+Tab → Terminal", "Terminal focused", 3],
+      ["00:22.0", "Run python summarize.py", "Summary printed: $14,820.50 due", 3],
+      ["00:25.4", "Click Copy Summary", "Clipboard updated", 3],
+      ["00:28.1", "Click Team Chat #finance", "Channel #finance active", 4],
+      ["00:30.6", "Hotkey Ctrl+V, Enter", "Summary posted to #finance", 4]
+    ];
+
+    const listEl = document.getElementById('event-list');
+    listEl.innerHTML = EVENTS.map((ev, i) => `
+      <div class="event-row" id="ev-${i}" onclick="selectEvent(${i})">
+        <span><span class="ev-ts">${ev[0]}</span> · ${ev[1]}</span>
+        <span style="color:#6B7280; font-size:12px;">Stage ${ev[3]}</span>
+      </div>
+    `).join('');
+
+    function highlightStep(num) {
+      document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active-sim'));
+      document.getElementById('card-' + num).classList.add('active-sim');
+    }
+
+    function selectEvent(i) {
+      document.querySelectorAll('.event-row').forEach(r => r.classList.remove('active'));
+      document.getElementById('ev-' + i).classList.add('active');
+      document.getElementById('state-readout').textContent = EVENTS[i][2];
+      highlightStep(EVENTS[i][3]);
+    }
+
+    function playSimulation() {
+      [1, 2, 3, 4].forEach((step, idx) => {
+        setTimeout(() => highlightStep(step), idx * 750);
+      });
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText(document.getElementById('code-block').textContent);
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Python', 1500);
+    }
+  </script>
+</body>
+</html>

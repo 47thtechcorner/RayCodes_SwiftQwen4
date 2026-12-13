@@ -1,0 +1,20 @@
+{
+  "workflow_name": "Monthly Invoice Batch Export & Slack Summary",
+  "recorded_app": "LedgerDesk Desktop v2.4",
+  "resolution": "1920x1080",
+  "events": [
+    {"step": 1, "ts": "00:01.2", "action": "click", "target": "Sidebar -> Invoices", "coords": [110, 240], "state": "Invoices list loaded (148 rows)"},
+    {"step": 2, "ts": "00:03.8", "action": "click", "target": "Filter -> Status: Unpaid", "coords": [420, 145], "state": "Filtered to 24 unpaid invoices"},
+    {"step": 3, "ts": "00:06.1", "action": "click", "target": "Date Range -> Last 30 Days", "coords": [610, 145], "state": "Filtered to 18 recent rows"},
+    {"step": 4, "ts": "00:08.5", "action": "click", "target": "Checkbox -> Select All", "coords": [260, 205], "state": "18 rows selected"},
+    {"step": 5, "ts": "00:11.0", "action": "click", "target": "Button -> Export CSV", "coords": [1680, 145], "state": "Export modal opened"},
+    {"step": 6, "ts": "00:13.4", "action": "type", "target": "Filename Input", "text": "unpaid_invoices_dec.csv", "state": "Filename entered"},
+    {"step": 7, "ts": "00:15.9", "action": "click", "target": "Button -> Confirm Export", "coords": [1040, 620], "state": "CSV written to Downloads"},
+    {"step": 8, "ts": "00:19.2", "action": "hotkey", "target": "Switch Window -> Terminal", "keys": ["Alt", "Tab"], "state": "Terminal focused"},
+    {"step": 9, "ts": "00:22.0", "action": "type", "target": "Run Summary Script", "text": "python summarize.py unpaid_invoices_dec.csv", "state": "Summary printed: $14,820.50 due"},
+    {"step": 10, "ts": "00:25.4", "action": "click", "target": "Button -> Copy Summary", "coords": [1490, 880], "state": "Clipboard updated"},
+    {"step": 11, "ts": "00:28.1", "action": "click", "target": "App -> Team Chat #finance", "coords": [95, 410], "state": "Channel #finance active"},
+    {"step": 12, "ts": "00:30.6", "action": "hotkey", "target": "Paste & Send", "keys": ["Ctrl", "V", "Enter"], "state": "Summary posted to #finance"}
+  ]
+}
+

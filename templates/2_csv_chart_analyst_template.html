@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSV Chart Intelligence Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      display: grid;
+      grid-template-columns: 200px 1fr 310px;
+      min-height: 100vh;
+    }
+    .left-nav { background: #FFFFFF; border-right: 1px solid #E2E8F0; padding: 20px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .nav-brand { font-weight: 800; font-size: 16px; color: #1E293B; margin-bottom: 10px; }
+    .nav-link { padding: 9px 12px; border-radius: 8px; color: #475569; font-weight: 600; font-size: 13px; }
+    .nav-link.active { background: #EFF6FF; color: #2563EB; }
+    .center { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
+    .chart-img { width: 100%; border-radius: 10px; border: 1px solid #E2E8F0; display: block; }
+    h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .bullets { margin-top: 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #334155; }
+    .right-log { background: #FFFFFF; border-left: 1px solid #E2E8F0; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .log-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #64748B; }
+    .log-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.45; }
+    .log-item strong { display: block; color: #0F172A; margin-bottom: 4px; }
+    @media (max-width: 1024px) { body { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <aside class="left-nav">
+    <div class="nav-brand">CSV Analyst</div>
+    <div class="nav-link active">Overview Charts</div>
+    <div class="nav-link">Data Cleaning</div>
+    <div class="nav-link">Outlier Scan</div>
+    <div class="nav-link">Exported CSV</div>
+  </aside>
+  <main class="center">
+    <div class="card">
+      <h1>Visual Chart Intelligence &amp; Sales Audit</h1>
+      <p style="color:#475569; margin-bottom:14px;">{{summary_headline}}</p>
+      <img class="chart-img" src="{{chart_path}}" alt="4-panel sales analysis" />
+      <ul class="bullets">{{chart_bullets_html}}</ul>
+    </div>
+  </main>
+  <aside class="right-log">
+    <div class="log-title">Execution &amp; Error Log</div>
+    {{log_items_html}}
+  </aside>
+</body>
+</html>
+
